@@ -1,0 +1,7 @@
+server:
+  port: 9000
+
+chat:
+  ws-list :
+    - endpoint: /ws/chat
+      handler : ChatWebSocketHandler
