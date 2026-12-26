@@ -82,3 +82,5 @@ logs/
 
 .env
 .env.local
+work/cert/localhost+1.pem
+work/cert/localhost+1-key.pem
