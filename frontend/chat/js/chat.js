@@ -93,47 +93,55 @@ async function connectWebSocket() {
 
             const chatArea = document.getElementById("chatArea");
 
-            const messageDiv = document.createElement("div");
-            messageDiv.className = "message";
+const messageDiv = document.createElement("div");
+messageDiv.className = "message";
 
-            const userDiv = document.createElement("div");
-            userDiv.className = "user";
-            userDiv.textContent = chat.username;
+// ユーザー名
+const userDiv = document.createElement("div");
+userDiv.className = "user";
+userDiv.textContent = chat.username;
 
-            const textDiv = document.createElement("div");
-			textDiv.className = "message-body";
-            textDiv.textContent = chat.message;
+// 発言日時
+const timeDiv = document.createElement("span");
+timeDiv.className = "time";
 
-            const timeDiv = document.createElement("div");
-            timeDiv.className = "time";
+timeDiv.textContent =
+    "[" + new Date(chat.messageDateTime)
+        .toLocaleString("ja-JP", {
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        }) + "]";
 
-            timeDiv.textContent =
-                new Date(
-                    chat.messageDateTime)
-                    .toLocaleTimeString(
-                        "ja-JP",
-                        {
-                            year: "numeric",
-                            month: "2-digit",
-                            day: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            second: "2-digit"
-                        });
-						
-            const buttomDiv = document.createElement("button");
-			buttomDiv.className = "copy-button";
-			buttomDiv.setAttribute("type", "button");
-			buttomDiv.setAttribute("title", "コピー");
-			buttomDiv.setAttribute("aria-label", "この発言をコピー");
-			buttomDiv.textContent = "\u{1F4CB}";
+// 発言内容
+const textDiv = document.createElement("span");
+textDiv.className = "message-body";
+textDiv.textContent = chat.message;
 
-            messageDiv.appendChild(userDiv);
-            messageDiv.appendChild(textDiv);
-            messageDiv.appendChild(timeDiv);
-			messageDiv.appendChild(buttomDiv);
-			
-            chatArea.appendChild(messageDiv);
+// 日時と発言内容をまとめる
+const contentDiv = document.createElement("div");
+contentDiv.className = "message-content";
+
+contentDiv.appendChild(timeDiv);
+contentDiv.appendChild(textDiv);
+
+// コピーボタン
+const buttonDiv = document.createElement("button");
+buttonDiv.className = "copy-button";
+buttonDiv.type = "button";
+buttonDiv.title = "コピー";
+buttonDiv.setAttribute("aria-label", "この発言をコピー");
+buttonDiv.textContent = "\u{1F4CB}";
+
+// メッセージを組み立てる
+messageDiv.appendChild(userDiv);
+messageDiv.appendChild(contentDiv);
+messageDiv.appendChild(buttonDiv);
+
+chatArea.appendChild(messageDiv);
         };
     });
 }

@@ -52,6 +52,27 @@ body {
 	background: #f5f5f5;
 }
 
+/* 日時と発言内容 */
+.message-content {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+/* 発言日時 */
+.time {
+    font-size: 0.8em;
+    color: #888;
+    white-space: nowrap;
+}
+
+/* 発言内容 */
+.message-body {
+    white-*pace: pre-wrap;
+    overflow-wrap:*anywhere;
+    min-width: 0;
+}
+
 .message {
 	margin-bottom: 10px;
 	padding: 8px;
