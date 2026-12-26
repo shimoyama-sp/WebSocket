@@ -32,7 +32,7 @@ public class ChatController {
 	private ChatService chatService;
 
 	/**
-	 * ユーザ情報をと取得する。<br>
+	 * ユーザ情報を取得する。<br>
 	 * <br>
 	 * @param sessionId
 	 * @return
@@ -41,7 +41,7 @@ public class ChatController {
 	public ResponseEntity<OperationResultEntity> getUsername(
 			@CookieValue(name = "session_token", required = true) String sessionId) {
 
-		UserEntity entity = chatService.getUsername(sessionId);
+		UserEntity entity = chatService.setUsername(sessionId);
 
 		if (Objects.isNull(entity)) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -63,7 +63,7 @@ public class ChatController {
 	public ResponseEntity<List<RoomEntity>> lobby(
 			@CookieValue(name = "session_token", required = true) String sessionId) {
 
-		UserEntity user = chatService.setUsername(sessionId);
+		UserEntity user = chatService.getUsername(sessionId);
 
 		if (Objects.isNull(user)) {
 			// 認証失敗

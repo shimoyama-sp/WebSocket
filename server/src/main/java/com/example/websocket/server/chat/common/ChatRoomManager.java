@@ -80,7 +80,7 @@ public class ChatRoomManager {
 	}
 
 	public static int getMemberCount(String roomId) {
-		return manager.getCount(roomId);
+		return Objects.isNull(roomId) ? 0 : manager.getCount(roomId);
 	}
 
 	/**
@@ -200,9 +200,13 @@ public class ChatRoomManager {
 	 * @return 参加後の参加者数
 	 */
 	private int join(String roomId, WebSocketSession wsSession) {
+
+		logger.info("入出 : roomId={}", roomId);
+
 		Set<WebSocketSession> sessions = sessionMap.computeIfAbsent(
 				roomId, k -> ConcurrentHashMap.newKeySet());
 
+		sessions.add(wsSession);
 		sessionMap.put(roomId, sessions);
 
 		return sessions.size();

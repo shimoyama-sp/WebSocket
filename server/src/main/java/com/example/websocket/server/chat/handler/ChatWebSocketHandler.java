@@ -45,7 +45,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 		ChatRoomManager.leaveRoom(roomId, sessionId);
 		broker.addSession(roomId, session);
 
-		broker.broadcast(roomId, enterMessage(sessionId));
+		broker.broadcast(roomId, enterMessage(roomId, sessionId));
 	}
 
 	/*
@@ -54,7 +54,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 	@Override
 	public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
 		String roomId = (String) session.getAttributes().get("roomId");
-		System.out.println("remove room : " + roomId);
+		logger.info("remove room : {}", roomId);
 		if (Objects.isNull(roomId)) {
 			return;
 		}
@@ -75,7 +75,10 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 		String sessionId = (String) session.getAttributes().get("session_token");
 		UserEntity user = chatService.getUsername(sessionId);
 		String message = (Objects.isNull(user)) ? "名無し" : user.getUsername() + "さんが退室しました。";
-		ChatResponseDto dto = new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM");
+
+		int memberCount = chatService.countMember(roomId);
+		
+		ChatResponseDto dto = new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM", memberCount);
 		broker.broadcast(roomId, dto);
 	}
 
@@ -85,12 +88,14 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 	 * @param sessionId 入出したユーザのセッション情報
 	 * @return メッセージ内容
 	 */
-	private ChatResponseDto enterMessage(String sessionId) {
+	private ChatResponseDto enterMessage(String roomId, String sessionId) {
 		UserEntity user = chatService.getUsername(sessionId);
 
 		String message = user.getUsername() + "さんが入室しました。";
+		
+		int memberCount = chatService.countMember(roomId);
 
-		return new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM");
+		return new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM", memberCount);
 	}
 
 	/**
@@ -103,8 +108,11 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 		String sessionId = (String) session.getAttributes().get("session_token");
 		UserEntity user = chatService.getUsername(sessionId);
 		String message = (Objects.isNull(user)) ? "名無し" : user.getUsername() + "さんが退室しました。";
+		
+		String roomId = (String) session.getAttributes().get("roomId");
+		int memberCount = chatService.countMember(roomId);
 
-		return new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM");
+		return new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM", memberCount);
 	}
 
 	/**
@@ -121,7 +129,7 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
 		String message = "チャットルームが削除されました。";
 
-		return new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM");
+		return new ChatResponseDto("システム", message, System.currentTimeMillis(), "SYSTEM", 0);
 	}
 
 	/*
@@ -136,12 +144,12 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
 		ChatRequestDto request = objectMapper.readValue(message.getPayload(), ChatRequestDto.class);
 
-		System.out.println(request.roomId());
-		System.out.println(request.message());
+		logger.debug("roomId = {}, message={}", request.roomId(), request.message());
 
+		int memberCount = chatService.countMember(roomId);
 		UserEntity user = chatService.getUsername(sessionId);
 		ChatResponseDto dto = new ChatResponseDto(user.getUsername(), request.message(), System.currentTimeMillis(),
-				"CHAT");
+				"CHAT", memberCount);
 		broker.broadcast(roomId, dto);
 	}
 

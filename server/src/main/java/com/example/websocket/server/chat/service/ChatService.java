@@ -21,13 +21,13 @@ import com.example.websocket.server.chat.server.entity.UserEntity;
 public class ChatService {
 
 	private static final Logger logger = LoggerFactory.getLogger(ChatService.class);
-	
+
 	/** ユーザ情報管理用マップ */
 	private ConcurrentHashMap<String, UserEntity> sessionMap = new ConcurrentHashMap<>();
 
 	@Autowired
 	private AuthRequestComponent authRequestComponent;
-	
+
 	/**
 	 * 認証サーバからトークンに紐づくユーザ情報を取り出す。<br>
 	 * <br>
@@ -35,23 +35,23 @@ public class ChatService {
 	 * @return エラーが発生した場合、null を返す
 	 */
 	public UserEntity setUsername(String sessionId) {
-		
+
 		UserEntity user = null;
-		
+
 		try {
 			String username = authRequestComponent.fetchUserName(sessionId);
-			
+
 			user = new UserEntity();
 			user.setSessionId(sessionId);
 			user.setUsername(username);
 			user.setLastAccessDatetime(new Date());
-			
+
 			sessionMap.put(sessionId, user);
-			
-		}catch(Exception e) {
+
+		} catch (Exception e) {
 			logger.warn("ユーザ認証エラー:sessionId={}", sessionId, e);
 		}
-		
+
 		return user;
 	}
 
@@ -75,34 +75,34 @@ public class ChatService {
 			return null;
 		}
 	}
-	
+
 	/**
 	 * 現在のチャットルーム一覧を取得する。<br>
 	 * <br>
 	 * @return
 	 */
-	public List<RoomEntity> getRoomList(){
-		
+	public List<RoomEntity> getRoomList() {
+
 		List<String> roomIds = ChatRoomManager.getRoomIds();
-		
+
 		List<RoomEntity> result = new ArrayList<>();
-		
+
 		roomIds.forEach(id -> {
 			ChatRoomManager.Room room = ChatRoomManager.getRoom(id);
-						
-			if(!Objects.isNull(room)) {
+
+			if (!Objects.isNull(room)) {
 				RoomEntity entity = new RoomEntity();
 				entity.setRoomId(id);
 				entity.setName(room.name());
 				entity.setCount(ChatRoomManager.getMemberCount(id));
-				
+
 				result.add(entity);
 			}
 		});
-		
+
 		return result;
 	}
-	
+
 	/**
 	 * チャットルームを追加する。<br>
 	 * <br>
@@ -113,7 +113,7 @@ public class ChatService {
 		logger.debug("create chat room : {}", roomName);
 		return ChatRoomManager.addRoom(roomName);
 	}
-	
+
 	/**
 	 * チャットルームを破棄する。<br>
 	 * <br>
@@ -124,7 +124,7 @@ public class ChatService {
 		logger.debug("remove chat room : {}", roomId);
 		return ChatRoomManager.removeRoom(roomId);
 	}
-	
+
 	/**
 	 * チャットルームに入室する。<br>
 	 * <br>
@@ -135,17 +135,17 @@ public class ChatService {
 	public RoomEntity enterRoom(String roomId, String sessionId) {
 		logger.debug("enter roomId = {}", roomId);
 		Room room = ChatRoomManager.getRoom(roomId);
-		
-		System.out.println("count = " + ChatRoomManager.getMemberCount(roomId));
-		
+
+		logger.debug("count = {}", ChatRoomManager.getMemberCount(roomId));
+
 		RoomEntity result = new RoomEntity();
 		result.setRoomId(roomId);
 		result.setName(room.name());
 		result.setCount(ChatRoomManager.getMemberCount(roomId));
-		
+
 		return result;
 	}
-	
+
 	/**
 	 * チャットルームから退出する。<br>
 	 * <br>
@@ -157,20 +157,33 @@ public class ChatService {
 	 */
 	public void leaveRoom(String roomId, String sessionId) {
 		logger.debug("leave roomId = {}", roomId);
-		
+
 		ChatRoomManager.leaveRoom(roomId, sessionId);
 	}
-	
+
 	/**
 	 * ログアウト処理を行う。<br>
 	 * <br>
 	 * @param sessionId ログアウト対象ユーザ
 	 */
 	public void logout(String sessionId) {
+
+		logger.info("logout : remove use session.");
+
 		ChatRoomManager.logutSession(sessionId);
-		
-		if(Objects.isNull(sessionMap.remove(sessionId))){
+
+		if (Objects.isNull(sessionMap.remove(sessionId))) {
 			logger.warn("logout user not found.");
 		}
+	}
+
+	/**
+	 * チャットルームの参加人数を取得する。<br>
+	 * <br>
+	 * @param roomId
+	 * @return
+	 */
+	public int countMember(String roomId) {
+		return ChatRoomManager.getMemberCount(roomId);
 	}
 }
