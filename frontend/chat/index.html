@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/chat/favicon.png" sizes="any">
+  <link rel="stylesheet" href="/chat/css/index.css">
+  <title>Local Chat - ログイン</title>
+  <style>
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Local Chat</h1>
+    <p class="subtitle">Mock Auth Sign-in</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="id">ユーザーID</label>
+        <input id="id" name="id" type="text" autocomplete="username" required />
+      </div>
+
+      <div class="field">
+        <label for="password">パスワード</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+
+      <button id="submitBtn" type="submit">入室する</button>
+      <p id="errorMsg" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const errorMsg = document.getElementById('errorMsg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      submitBtn.disabled = true;
+
+      const payload = {
+        id: form.id.value.trim(),
+        password: form.password.value
+      };
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          window.location.href = '/chat/lobby.html';
+          return;
+        }
+
+        if (res.status === 401) {
+          errorMsg.textContent = 'IDまたはパスワードが違います。';
+        } else {
+          errorMsg.textContent = `ログインに失敗しました（HTTP ${res.status}）`;
+        }
+      } catch (err) {
+        errorMsg.textContent = '通信エラーが発生しました。';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

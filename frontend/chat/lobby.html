@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+	<meta charset="UTF-8">
+	<link rel="icon" href="/chat/favicon.png" sizes="any">
+	<link rel="stylesheet" href="/chat/css/lobby.css">
+	<script src="/chat/js/lobby.js"></script>
+	<title>チャット待合室</title>
+</head>
+
+<body>
+<body>
+	<div class="header">
+		<div class="header-left">
+			<span class="header-icon" aria-hidden="true">&#128172;</span>
+			<h1>チャット待合室</h1>
+		</div>
+		<div class="header-right">
+			<span id="loginUserName" class="login-user"></span>
+			<button id="logoutBtn" class="logout-btn" type="button">&#128682;ログアウト</button>
+		</div>
+	</div>
+
+	<div class="room-create">
+		<label>
+			部屋名：
+			<input type="text" id="roomName" placeholder="チャットルーム名">
+		</label>
+		<button id="addRoomBtn">チャットルーム追加</button>
+	</div>
+	<div class="room-list" id="room-list">
+	</div>
+</body>
+
+</html>
