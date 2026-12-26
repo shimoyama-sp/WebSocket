@@ -1,0 +1,15 @@
+server:
+  port: 9090
+
+auth:
+  users:
+    - id: "1"
+      password: "a"
+      name: "太郎"
+    - id: "2"
+      password: "b"
+      name: "JoJo"
+    - id: "3"
+      password: "c"
+      name: "Jo太郎"
+  appName : "AuthServer"
