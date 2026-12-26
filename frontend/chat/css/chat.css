@@ -31,6 +31,16 @@ body {
 	align-items: center;
 }
 
+#headerButtons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#saveChatButton {
+    padding: 4px 12px;
+    cursor: pointer;
+}
 #leaveButton {
 	padding: 4px 12px;
 }
@@ -47,6 +57,8 @@ body {
 	padding: 8px;
 	background: white;
 	border-radius: 5px;
+	
+    position: relative;
 }
 
 .user {
@@ -64,6 +76,35 @@ body {
 	color: #666;
 	font-style: italic;
 	margin: 6px 0;
+}
+
+.copy-button {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+
+    opacity: 0;
+
+    border: none;
+    background: transparent;
+    cursor: pointer;
+
+    font-size: 16px;
+
+    transition: opacity 0.2s;
+}
+
+/* マウスオーバーで表示 */
+.message:hover .copy-button,
+.copy-button:focus-visible {
+    opacity: 1;
+}
+
+/* タッチ端末では常時表示 */
+@media (hover: none) {
+    .copy-button {
+        opacity: 1;
+    }
 }
 
 #footer {
